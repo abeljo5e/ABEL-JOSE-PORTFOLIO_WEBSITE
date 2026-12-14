@@ -163,44 +163,45 @@ function sendMessage() {
     const name = document.getElementById('fname').value.trim();
     const email = document.getElementById('femail').value.trim();
     const message = document.getElementById('fmessage').value.trim();
+    const status = document.getElementById('formSuccess');
 
-    if (!name || !email || !message) {
-        // Shake empty fields
-        [fname, femail, fmessage].forEach(id => {
-            const el = document.getElementById(id);
-            if (el && !el.value.trim()) {
-                el.style.borderColor = '#ff4444';
-                el.style.animation = 'shake 0.3s ease';
-                setTimeout(() => {
-                    el.style.animation = '';
-                    el.style.borderColor = '';
-                }, 400);
-            }
-        });
+    const fields = [
+        ['fname', name],
+        ['femail', email],
+        ['fmessage', message]
+    ];
+
+    let firstInvalidField = null;
+
+    fields.forEach(([id, value]) => {
+        const field = document.getElementById(id);
+        const isEmpty = !value;
+        field.setAttribute('aria-invalid', String(isEmpty));
+
+        if (isEmpty) {
+            field.style.borderColor = '#ff4444';
+            field.style.animation = 'shake 0.3s ease';
+            if (!firstInvalidField) firstInvalidField = field;
+            setTimeout(() => {
+                field.style.animation = '';
+            }, 400);
+        } else {
+            field.style.borderColor = '';
+        }
+    });
+
+    if (firstInvalidField) {
+        status.textContent = 'Please complete all fields before continuing.';
+        status.classList.add('show');
+        firstInvalidField.focus();
         return;
     }
 
-    const btn = document.getElementById('sendBtn');
-    btn.textContent = 'Sending...';
-    btn.disabled = true;
-
-    // Simulate send (no backend)
-    setTimeout(() => {
-        btn.textContent = 'Sent! ✓';
-        btn.style.background = '#4caf50';
-        document.getElementById('formSuccess').classList.add('show');
-        document.getElementById('fname').value = '';
-        document.getElementById('femail').value = '';
-        document.getElementById('fmessage').value = '';
-        setTimeout(() => {
-            btn.textContent = 'Send Message ✦';
-            btn.style.background = '';
-            btn.disabled = false;
-            document.getElementById('formSuccess').classList.remove('show');
-        }, 4000);
-    }, 1200);
+    // This static site has no form backend. Be transparent instead of
+    // simulating a successful submission that never reaches the owner.
+    status.textContent = 'This contact form is not connected yet. Please use the email or LinkedIn links above.';
+    status.classList.add('show');
 }
-
 // Add shake keyframe
 const styleSheet = document.createElement('style');
 styleSheet.textContent = `
